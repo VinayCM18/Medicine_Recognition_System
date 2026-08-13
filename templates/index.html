@@ -8,18 +8,76 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Medical Image Recognition App</h1>
-    <form method="post" enctype="multipart/form-data">
-        <label for="file">Choose a medical image:</label>
-        <input type="file" name="file" accept=".jpg, .jpeg, .png" required>
-        <br>
-        <input type="submit" value="Generate Medical Description">
-    </form>
-    
-    {% if response_text %}
-        <div class="result">
-            <p>{{ response_text }}</p>
-        </div>
-    {% endif %}
+    <div class="container">
+        <header class="app-header">
+            <h1>Medical Image Recognition</h1>
+            <p class="subtitle">Upload an image of a medicine or medical item to get a clear, structured description.</p>
+        </header>
+
+        <section class="upload-section card">
+            <form method="post" enctype="multipart/form-data" class="upload-form">
+                <label for="file" class="file-label">Choose an image</label>
+                <input type="file" name="file" accept=".jpg, .jpeg, .png" required>
+                <div class="controls">
+                    <input type="submit" value="Generate Description" class="btn-primary">
+                </div>
+            </form>
+        </section>
+
+        {% if response_json %}
+            <section class="result card">
+                <h2 class="section-title">Summary</h2>
+                <p class="summary">{{ response_json.summary }}</p>
+
+                {% if response_json.findings %}
+                <div class="section-block">
+                    <h3 class="section-subtitle">Findings</h3>
+                    <ul class="findings">
+                        {% for f in response_json.findings %}
+                            <li>{{ f }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if response_json.medications %}
+                <div class="section-block">
+                    <h3 class="section-subtitle">Medications</h3>
+                    <div class="med-grid">
+                        {% for m in response_json.medications %}
+                            <article class="med-card">
+                                <div class="med-header">
+                                    <strong class="med-name">{{ m.name or '—' }}</strong>
+                                </div>
+                                {% if m.visible_text %}
+                                    <div class="visible-text"><span class="label">Visible text:</span> {{ m.visible_text }}</div>
+                                {% endif %}
+                                {% if m.general_info %}
+                                    <div class="general-info">{{ m.general_info }}</div>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if response_json.disclaimer %}
+                <div class="section-block">
+                    <h3 class="section-subtitle">Disclaimer</h3>
+                    <p class="disclaimer">{{ response_json.disclaimer }}</p>
+                </div>
+                {% endif %}
+            </section>
+        {% elif response_text %}
+            <section class="result card">
+                <h2 class="section-title">Output</h2>
+                <pre>{{ response_text }}</pre>
+            </section>
+        {% endif %}
+
+        <footer class="app-footer">
+            <small>For educational purposes only. Not a medical diagnosis.</small>
+        </footer>
+    </div>
 </body>
 </html>
